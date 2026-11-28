@@ -36,7 +36,9 @@ function DashboardLayout() {
           />
           <UserMenu />
         </Header>
-        <Content className="m-6 p-6 bg-white">
+        {/* L10: smaller margins/padding on small screens — the fixed
+            m-6 p-6 wasted a third of a phone screen. */}
+        <Content className="m-3 p-4 sm:m-6 sm:p-6 bg-white">
           <Outlet />
         </Content>
       </Layout>

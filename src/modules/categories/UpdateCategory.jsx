@@ -1,6 +1,7 @@
 import { Button, Form, Input, Modal, Upload } from "antd";
 import { useState, useEffect } from "react";
 import { useUpdateCategoryHook } from "./hooks/useUpdateCategoryHook";
+import { applyFieldErrors } from "@/utils/api";
 import { EditFilled, UploadOutlined } from "@ant-design/icons";
 
 const UpdateCategory = ({ category }) => {
@@ -46,6 +47,7 @@ const UpdateCategory = ({ category }) => {
         onSuccess: () => {
           handleCancel();
         },
+      onError: (error) => applyFieldErrors(form, error),
       }
     );
   };
@@ -83,7 +85,6 @@ const UpdateCategory = ({ category }) => {
             label="Photo"
             valuePropName="fileList"
             getValueFromEvent={(e) => e?.fileList || []}
-            rules={[{ required: true, message: "Photo is required" }]}
           >
             <Upload
               listType="picture"

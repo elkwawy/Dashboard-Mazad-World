@@ -1,7 +1,8 @@
-import { Button, Form, Input, Modal, InputNumber, Row, Col } from "antd";
+import { Button, Form, Input, Modal, InputNumber, Row, Col, Upload } from "antd";
 import { useState } from "react";
 import { useUpdateProductHook } from "./hooks/useUpdateProductHook";
-import { EditFilled } from "@ant-design/icons";
+import { applyFieldErrors } from "@/utils/api";
+import { EditFilled, UploadOutlined } from "@ant-design/icons";
 
 const UpdateProduct = ({ product }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -10,6 +11,15 @@ const UpdateProduct = ({ product }) => {
 
   const showModal = () => {
     setIsModalVisible(true);
+    form.setFieldsValue({
+      name: product.name || "",
+      description: product.description || "",
+      price: product.price ?? null,
+      stock: product.stock ?? null,
+      image: product.image
+        ? [{ uid: "-1", name: "Current Image", url: product.image }]
+        : [],
+    });
   };
 
   const handleCancel = () => {
@@ -18,12 +28,28 @@ const UpdateProduct = ({ product }) => {
   };
 
   const handleSubmit = (formData) => {
+    const payload = new FormData();
+    payload.append("name", formData.name);
+    if (formData.description) {
+      payload.append("description", formData.description);
+    }
+    if (formData.price !== null && formData.price !== undefined) {
+      payload.append("price", formData.price);
+    }
+    if (formData.stock !== null && formData.stock !== undefined) {
+      payload.append("stock", formData.stock);
+    }
+    if (formData.image && formData.image[0]?.originFileObj) {
+      payload.append("image", formData.image[0].originFileObj);
+    }
+
     updateProduct(
-      { productId: product.id, productData: formData },
+      { productId: product.id, productData: payload },
       {
         onSuccess: () => {
           handleCancel();
         },
+      onError: (error) => applyFieldErrors(form, error),
       }
     );
   };
@@ -48,12 +74,6 @@ const UpdateProduct = ({ product }) => {
           form={form}
           layout="vertical"
           onFinish={handleSubmit}
-          initialValues={{
-            name: product.name || "",
-            description: product.description || "",
-            price: product.price || "",
-            stock: product.stock || "",
-          }}
         >
           <Form.Item
             name="name"
@@ -63,16 +83,23 @@ const UpdateProduct = ({ product }) => {
             <Input placeholder="Enter name" allowClear />
           </Form.Item>
 
-          <Form.Item
-            name="description"
-            label="Description"
-            rules={[{ required: true, message: "Description is required" }]}
-          >
+          <Form.Item name="description" label="Description">
             <Input.TextArea
               placeholder="Enter description"
               allowClear
               rows={3}
             />
+          </Form.Item>
+
+          <Form.Item
+            name="image"
+            label="Upload Image"
+            valuePropName="fileList"
+            getValueFromEvent={(e) => e?.fileList || []}
+          >
+            <Upload listType="picture" maxCount={1} beforeUpload={() => false}>
+              <Button icon={<UploadOutlined />}>Click to Upload</Button>
+            </Upload>
           </Form.Item>
 
           <Row gutter={16}>

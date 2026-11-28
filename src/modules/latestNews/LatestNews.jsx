@@ -1,19 +1,23 @@
-import { Table, Space, Spin, Input, Tag, Image } from "antd";
+import { Table, Space, Spin, Input, Image } from "antd";
+import { tableEmpty } from "@/components/EmptyState";
+import { getErrorMessage } from "@/utils/api";
 import CreateLatestNews from "./CreateLatestNews";
-import { useGetLatestNewsHook } from "./hooks/useGetLatestNewsHook";
 import UpdateLatestNews from "./UpdateLatestNews";
 import DeleteLatestNews from "./DeleteLatestNews";
 import { useState } from "react";
 import { SearchOutlined } from "@ant-design/icons";
+import { useAdminList } from "@/hooks/useAdminList";
+import { formatDate } from "@/utils/helpers";
 
 function LatestNews() {
-  const { latestNews, isLoading, isFetching, error } = useGetLatestNewsHook();
   const [searchQuery, setSearchQuery] = useState("");
-
-  const filteredNews = latestNews.filter((news) =>
-    news.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
+  const { items: latestNews, isLoading, isFetching, error, searchCapHit, tablePagination } =
+    useAdminList({
+      queryKey: "latestNews",
+      url: "v1/LatestNews",
+      search: searchQuery,
+      searchFields: ["title", "description"],
+    });
 
   const columns = [
     {
@@ -42,6 +46,13 @@ function LatestNews() {
       title: "Date",
       dataIndex: "date",
       key: "date",
+      render: formatDate,
+    },
+    {
+      title: "Published At",
+      dataIndex: "published_at",
+      key: "published_at",
+      render: formatDate,
     },
     {
       title: "Actions",
@@ -71,25 +82,30 @@ function LatestNews() {
         <CreateLatestNews />
       </div>
 
-      {error && <p className="text-red-500">Error: {error.message}</p>}
+      {error && <p className="text-red-500">Error: {getErrorMessage(error)}</p>}
 
+      {searchCapHit && (
+        <p className="text-amber-600 text-sm mb-2">
+          Search only covers the first 100 rows — refine your search or use the filters to find older records.
+        </p>
+      )}
       {isLoading ? (
         <div className="flex justify-center items-center h-[55vh]">
           <Spin size="large" />
         </div>
       ) : (
         <Table
+          locale={{ emptyText: tableEmpty("No news found", <CreateLatestNews />) }}
           columns={columns}
-          dataSource={filteredNews.map((news, index) => ({
+          dataSource={latestNews.map((news) => ({
             ...news,
-            key: index,
-            date: news.date.slice(0, 10),
+            key: news.id,
           }))}
-          pagination={{ pageSize: 5 }}
+          pagination={tablePagination}
           scroll={{ x: 800 }}
           className="overflow-auto"
           loading={isFetching}
-          rowKey="title"
+          rowKey="id"
         />
       )}
     </section>

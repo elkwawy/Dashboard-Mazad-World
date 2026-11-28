@@ -1,33 +1,23 @@
-import axiosInstance from "@/hooks/axiosInstance";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAdminList } from "@/hooks/useAdminList";
 
-export const useGetSellersHook = () => {
-  const queryClient = useQueryClient();
-
-  const fetchSellers = async () => {
-    const { data } = await axiosInstance.get("v1/featured-sellers");
-    return data?.data ?? [];
-  };
-
-  const {
-    data: sellers = [],
-    error,
-    isLoading,
-    isFetching,
-  } = useQuery({
-    queryKey: ["sellers"],
-    queryFn: fetchSellers,
-    staleTime: 1000 * 60 * 5, // اجعل البيانات صالحة لـ 5 دقائق
-    cacheTime: 1000 * 60 * 10, // احتفظ بالكاش لمدة 10 دقائق
-    refetchOnWindowFocus: false, // لا تقم بإعادة الجلب عند التركيز على النافذة
+// Thin wrapper around the shared list hook, kept so the old
+// `useGetSellersHook()` call shape still works. The Sellers list
+// page itself calls useAdminList directly.
+export const useGetSellersHook = (search = "") => {
+  const list = useAdminList({
+    queryKey: "sellers",
+    url: "v1/featured-sellers",
+    search,
+    searchFields: ["name"],
   });
 
   return {
-    sellers,
-    error,
-    isLoading,
-    isFetching,
-    refetchSellers: () =>
-      queryClient.invalidateQueries({ queryKey: ["sellers"] }),
+    sellers: list.items,
+    total: list.total,
+    error: list.error,
+    isLoading: list.isLoading,
+    isFetching: list.isFetching,
+    tablePagination: list.tablePagination,
+    refetchSellers: list.refetch,
   };
 };

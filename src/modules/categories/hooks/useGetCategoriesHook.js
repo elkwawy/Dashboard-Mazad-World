@@ -1,12 +1,18 @@
 import axiosInstance from "@/hooks/axiosInstance";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
+// Compatibility wrapper kept for the Auctions module (category
+// dropdown) and Dashboard.jsx (category count), which need the full
+// list and the old return shape. Fetches up to 100 rows in one page.
+// The Categories list page itself uses useAdminList directly.
 export const useGetCategoriesHook = () => {
   const queryClient = useQueryClient();
 
   const fetchCategories = async () => {
-    const { data } = await axiosInstance.get("v1/category/show");
-    return data?.categories ?? [];
+    const res = await axiosInstance.get("v1/category/show", {
+      params: { per_page: 100 },
+    });
+    return Array.isArray(res.data) ? res.data : [];
   };
 
   const {
@@ -17,17 +23,17 @@ export const useGetCategoriesHook = () => {
   } = useQuery({
     queryKey: ["categories"],
     queryFn: fetchCategories,
-    staleTime: 1000 * 60 * 5, // اجعل البيانات صالحة لـ 5 دقائق
-    cacheTime: 1000 * 60 * 10, // احتفظ بالكاش لمدة 10 دقائق
-    refetchOnWindowFocus: false, // لا تقم بإعادة الجلب عند التركيز على النافذة
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
   });
 
   return {
     categories,
+    total: categories.length,
     error,
     isLoading,
-    isFetching, // مفيد في الواجهات لعرض حالة التحديث
+    isFetching,
     refetchCategories: () =>
-      queryClient.invalidateQueries({ queryKey: ["categories"] }), // إعادة تحديث القائمة يدويًا
+      queryClient.invalidateQueries({ queryKey: ["categories"] }),
   };
 };

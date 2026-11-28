@@ -1,34 +1,26 @@
-import axiosInstance from "@/hooks/axiosInstance";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAdminList } from "@/hooks/useAdminList";
 
-export const useGetContactUSHook = (isRead) => {
-  const queryClient = useQueryClient();
-
-  const fetchContactUS = async () => {
-    const queryParam = typeof isRead === "number" ? `?is_read=${isRead}` : "";
-    const { data } = await axiosInstance.get(`v1/contact${queryParam}`);
-    return data?.data ?? [];
-  };
-
-  const {
-    data: contactUS = [],
-    error,
-    isLoading,
-    isFetching,
-  } = useQuery({
-    queryKey: ["contactUS", isRead],
-    queryFn: fetchContactUS,
-    staleTime: 1000 * 60 * 5,
-    cacheTime: 1000 * 60 * 10,
-    refetchOnWindowFocus: false,
+// Thin wrapper around the shared list hook, kept so the old
+// `useGetContactUSHook(isRead)` call shape still works. The Contact
+// Us list page itself calls useAdminList directly.
+export const useGetContactUSHook = (isRead, search = "") => {
+  const params =
+    typeof isRead === "number" ? { is_read: isRead } : {};
+  const list = useAdminList({
+    queryKey: "contactUS",
+    url: "v1/contact",
+    params,
+    search,
+    searchFields: ["email", "name"],
   });
 
   return {
-    contactUS,
-    error,
-    isLoading,
-    isFetching,
-    refetchContactUS: () =>
-      queryClient.invalidateQueries({ queryKey: ["contactUS", isRead] }),
+    contactUS: list.items,
+    total: list.total,
+    error: list.error,
+    isLoading: list.isLoading,
+    isFetching: list.isFetching,
+    tablePagination: list.tablePagination,
+    refetchContactUS: list.refetch,
   };
 };

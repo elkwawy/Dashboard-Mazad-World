@@ -1,33 +1,23 @@
-import axiosInstance from "@/hooks/axiosInstance";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAdminList } from "@/hooks/useAdminList";
 
-export const useGetProductsHook = () => {
-  const queryClient = useQueryClient();
-
-  const fetchProducts = async () => {
-    const { data } = await axiosInstance.get("v1/products");
-    return data ?? [];
-  };
-
-  const {
-    data: products = [],
-    error,
-    isLoading,
-    isFetching,
-  } = useQuery({
-    queryKey: ["products"],
-    queryFn: fetchProducts,
-    staleTime: 1000 * 60 * 5,
-    cacheTime: 1000 * 60 * 10,
-    refetchOnWindowFocus: false,
+// Thin wrapper around the shared list hook, kept so the old
+// `useGetProductsHook()` call shape still works. The Products list
+// page itself calls useAdminList directly.
+export const useGetProductsHook = (search = "") => {
+  const list = useAdminList({
+    queryKey: "products",
+    url: "v1/products",
+    search,
+    searchFields: ["name", "description"],
   });
 
   return {
-    products,
-    error,
-    isLoading,
-    isFetching,
-    refetchProducts: () =>
-      queryClient.invalidateQueries({ queryKey: ["products"] }),
+    products: list.items,
+    total: list.total,
+    error: list.error,
+    isLoading: list.isLoading,
+    isFetching: list.isFetching,
+    tablePagination: list.tablePagination,
+    refetchProducts: list.refetch,
   };
 };

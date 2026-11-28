@@ -1,6 +1,7 @@
 import { Button, Form, Input, Modal, Upload } from "antd";
 import { useState } from "react";
 import { useCreateCategoryHook } from "./hooks/useCreateCategoryHook";
+import { applyFieldErrors } from "@/utils/api";
 import { UploadOutlined } from "@ant-design/icons";
 
 const CreateCategory = () => {
@@ -28,6 +29,7 @@ const CreateCategory = () => {
       onSuccess: () => {
         handleCancel();
       },
+      onError: (error) => applyFieldErrors(form, error),
     });
   };
 

@@ -1,6 +1,7 @@
 import axiosInstance from "@/hooks/axiosInstance";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
+import { showApiError } from "@/utils/api";
 
 export const useDeleteFaqsHook = () => {
   const queryClient = useQueryClient();
@@ -14,7 +15,7 @@ export const useDeleteFaqsHook = () => {
       message.success("FAQ deleted successfully!");
     },
     onError: (error) => {
-      message.error(error?.response?.data?.message || "Failed to delete FAQ.");
+      showApiError(error, "Failed to delete FAQ.");
     },
   });
 

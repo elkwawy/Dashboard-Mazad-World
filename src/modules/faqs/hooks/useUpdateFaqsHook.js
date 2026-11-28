@@ -1,6 +1,7 @@
 import axiosInstance from "@/hooks/axiosInstance";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
+import { showApiError } from "@/utils/api";
 
 export const useUpdateFaqsHook = () => {
   const queryClient = useQueryClient();
@@ -13,15 +14,7 @@ export const useUpdateFaqsHook = () => {
       message.success("FAQ updated successfully!");
     },
     onError: (error) => {
-      const errorMessage =
-        error?.response?.data?.message || "Failed to update FAQ.";
-      if (typeof errorMessage === "object") {
-        Object.values(errorMessage)
-          .flat()
-          .forEach((msg) => message.error(msg));
-      } else {
-        message.error(errorMessage);
-      }
+      showApiError(error, "Failed to update FAQ.");
     },
   });
 

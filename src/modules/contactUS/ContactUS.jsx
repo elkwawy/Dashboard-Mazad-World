@@ -1,27 +1,35 @@
-import { Table, Space, Spin, Input, Image, Select, Tag } from "antd";
+import { Table, Space, Spin, Input, Select, Tag, Button, Modal } from "antd";
+import { formatDateTime } from "@/utils/helpers";
+import { tableEmpty } from "@/components/EmptyState";
+import { getErrorMessage } from "@/utils/api";
 import { useState } from "react";
-import { useGetContactUSHook } from "./hooks/useGetContactUSHook";
 import DeleteContactUS from "./DeleteContactUS";
 import { SearchOutlined } from "@ant-design/icons";
 import MarkAsReadContactUS from "./MarkAsReadContactUS";
+import { useAdminList } from "@/hooks/useAdminList";
 
 function ContactUS() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterValue, setFilterValue] = useState("all");
+  // M13: full-message modal — long messages are unreadable as an
+  // ellipsis in the table.
+  const [readingMessage, setReadingMessage] = useState(null);
 
   const isReadMap = {
     all: undefined,
     read: 1,
     unread: 0,
   };
+  const isRead = isReadMap[filterValue];
 
-  const { contactUS, isLoading, isFetching, error } = useGetContactUSHook(
-    isReadMap[filterValue]
-  );
-
-  const filteredContactUS = contactUS.filter((contact) =>
-    contact.email.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const { items: contactUS, isLoading, isFetching, error, searchCapHit, tablePagination } =
+    useAdminList({
+      queryKey: "contactUS",
+      url: "v1/contact",
+      params: typeof isRead === "number" ? { is_read: isRead } : {},
+      search: searchQuery,
+      searchFields: ["email", "name"],
+    });
 
   const columns = [
     {
@@ -38,22 +46,32 @@ function ContactUS() {
       title: "Message",
       dataIndex: "message",
       key: "message",
+      ellipsis: true,
     },
     {
       title: "Status",
       dataIndex: "is_read",
       key: "is_read",
-      render: (isRead) => (
-        <Tag color={+isRead ? "green" : "volcano"}>
-          {+isRead ? "Read" : "Unread"}
+      render: (isReadValue) => (
+        <Tag color={+isReadValue ? "green" : "volcano"}>
+          {+isReadValue ? "Read" : "Unread"}
         </Tag>
       ),
+    },
+    {
+      title: "Created",
+      dataIndex: "created_at",
+      key: "created_at",
+      render: (value) => formatDateTime(value),
     },
     {
       title: "Actions",
       key: "actions",
       render: (_, record) => (
         <Space>
+          <Button size="small" onClick={() => setReadingMessage(record)}>
+            Read Message
+          </Button>
           <MarkAsReadContactUS contact={record} />
           <DeleteContactUS contact={record} />
         </Space>
@@ -87,23 +105,50 @@ function ContactUS() {
         />
       </div>
 
-      {error && <p className="text-red-500">Error: {error.message}</p>}
+      {error && <p className="text-red-500">Error: {getErrorMessage(error)}</p>}
 
+      {searchCapHit && (
+        <p className="text-amber-600 text-sm mb-2">
+          Search only covers the first 100 rows — refine your search or use the filters to find older records.
+        </p>
+      )}
       {isLoading ? (
         <div className="flex justify-center items-center h-[55vh]">
           <Spin size="large" />
         </div>
       ) : (
         <Table
+          locale={{ emptyText: tableEmpty("No messages found") }}
           columns={columns}
-          dataSource={filteredContactUS}
-          pagination={{ pageSize: 10 }}
+          dataSource={contactUS}
+          pagination={tablePagination}
           scroll={{ x: 800 }}
           className="overflow-auto"
           loading={isFetching}
           rowKey="id"
         />
       )}
+
+      <Modal
+        title={`Message from ${readingMessage?.name || ""}`}
+        open={!!readingMessage}
+        onCancel={() => setReadingMessage(null)}
+        footer={[
+          <Button key="close" onClick={() => setReadingMessage(null)}>
+            Close
+          </Button>,
+        ]}
+        width={640}
+      >
+        {readingMessage && (
+          <>
+            <p className="text-gray-500 text-sm">
+              {readingMessage.email} — {formatDateTime(readingMessage.created_at)}
+            </p>
+            <p className="whitespace-pre-wrap break-words">{readingMessage.message}</p>
+          </>
+        )}
+      </Modal>
     </section>
   );
 }

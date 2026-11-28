@@ -1,6 +1,7 @@
 import { Button, Form, Input, Modal, InputNumber, Row, Col, Upload } from "antd";
 import { useState } from "react";
 import { useCreateProductHook } from "./hooks/useCreateProductHook";
+import { applyFieldErrors } from "@/utils/api";
 import { UploadOutlined } from "@ant-design/icons";
 
 const CreateProduct = () => {
@@ -18,10 +19,25 @@ const CreateProduct = () => {
   };
 
   const handleSubmit = (formData) => {
-    addNewProduct(formData, {
+    // The backend expects multipart data (image is a file).
+    // Previously the raw form object (with the Upload fileList) was
+    // sent as JSON, so the image never arrived.
+    const payload = new FormData();
+    payload.append("name", formData.name);
+    if (formData.description) {
+      payload.append("description", formData.description);
+    }
+    payload.append("price", formData.price);
+    payload.append("stock", formData.stock);
+    if (formData.image && formData.image[0]?.originFileObj) {
+      payload.append("image", formData.image[0].originFileObj);
+    }
+
+    addNewProduct(payload, {
       onSuccess: () => {
         handleCancel();
       },
+      onError: (error) => applyFieldErrors(form, error),
     });
   };
 
@@ -45,7 +61,7 @@ const CreateProduct = () => {
             description: "",
             price: null,
             stock: null,
-            image: null,
+            image: [],
           }}
         >
           <Form.Item
@@ -56,20 +72,17 @@ const CreateProduct = () => {
             <Input placeholder="Enter name" allowClear />
           </Form.Item>
 
-          <Form.Item
-            name="description"
-            label="Description"
-            rules={[{ required: true, message: "Description is required" }]}
-          >
+          <Form.Item name="description" label="Description">
             <Input.TextArea placeholder="Enter description" allowClear rows={3} />
           </Form.Item>
 
           <Form.Item
             name="image"
             label="Upload Image"
-            rules={[{ required: true, message: "Image is required" }]}
+            valuePropName="fileList"
+            getValueFromEvent={(e) => e?.fileList || []}
           >
-            <Upload beforeUpload={() => false} listType="picture">
+            <Upload listType="picture" maxCount={1} beforeUpload={() => false}>
               <Button icon={<UploadOutlined />}>Click to Upload</Button>
             </Upload>
           </Form.Item>

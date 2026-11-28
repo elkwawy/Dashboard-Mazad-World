@@ -1,6 +1,7 @@
 import axiosInstance from "@/hooks/axiosInstance";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
+import { showApiError } from "@/utils/api";
 
 export const useDeleteContactUSHook = () => {
   const queryClient = useQueryClient();
@@ -14,7 +15,7 @@ export const useDeleteContactUSHook = () => {
       message.success("ContactUS deleted successfully!");
     },
     onError: (error) => {
-      message.error(error?.response?.data?.message || "Failed to delete contactUS.");
+      showApiError(error, "Failed to delete contactUS.");
     },
   });
 

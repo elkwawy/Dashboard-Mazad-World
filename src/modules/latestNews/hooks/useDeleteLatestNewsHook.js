@@ -1,6 +1,7 @@
 import axiosInstance from "@/hooks/axiosInstance";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
+import { showApiError } from "@/utils/api";
 
 export const useDeleteLatestNewsHook = () => {
   const queryClient = useQueryClient();
@@ -10,11 +11,11 @@ export const useDeleteLatestNewsHook = () => {
       await axiosInstance.delete(`v1/LatestNews/delete/${newsId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["latestNews"] }); 
+      queryClient.invalidateQueries({ queryKey: ["latestNews"] });
       message.success("News deleted successfully!");
     },
     onError: (error) => {
-      message.error(error?.response?.data?.message || "Failed to delete news.");
+      showApiError(error, "Failed to delete news.");
     },
   });
 

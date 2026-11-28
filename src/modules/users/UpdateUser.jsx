@@ -1,7 +1,11 @@
-import { Button, Form, Input, Modal } from "antd";
+import { Button, Form, Input, Modal, Select } from "antd";
 import { useState } from "react";
 import { useUpdateUserHook } from "./hooks/useUpdateUserHook";
+import { applyFieldErrors } from "@/utils/api";
 import { EditFilled } from "@ant-design/icons";
+
+const { Option } = Select;
+
 const UpdateUser = ({ user }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [form] = Form.useForm();
@@ -13,23 +17,26 @@ const UpdateUser = ({ user }) => {
 
   const handleCancel = () => {
     setIsModalVisible(false);
-    // form.resetFields();
+    form.resetFields();
   };
 
   const handleSubmit = (formData) => {
-    console.log(formData);
+    // A blank password means "unchanged": only send it when filled.
+    const userData = { ...formData };
+    if (!userData.password) {
+      delete userData.password;
+    }
 
     UpdateUser(
-      { userId: user.id, userData: formData },
+      { userId: user.id, userData },
       {
         onSuccess: () => {
           handleCancel();
         },
+      onError: (error) => applyFieldErrors(form, error),
       }
     );
   };
-
-  // console.log(user.id);
 
   return (
     <>
@@ -42,7 +49,7 @@ const UpdateUser = ({ user }) => {
         <EditFilled />
       </Button>
       <Modal
-        title="Create New User"
+        title="Update User"
         open={isModalVisible}
         onCancel={handleCancel}
         footer={null}
@@ -54,6 +61,8 @@ const UpdateUser = ({ user }) => {
           initialValues={{
             name: user.name || "",
             email: user.email || "",
+            role: user.role || "admin",
+            password: "",
           }}
         >
           <Form.Item
@@ -73,6 +82,28 @@ const UpdateUser = ({ user }) => {
             ]}
           >
             <Input placeholder="Enter email" allowClear />
+          </Form.Item>
+
+          <Form.Item
+            name="role"
+            label="Role"
+            rules={[{ required: true, message: "Role is required" }]}
+          >
+            <Select placeholder="Select role">
+              <Option value="admin">Admin</Option>
+              <Option value="super_admin">Super Admin</Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            name="password"
+            label="New Password"
+            rules={[
+              { min: 8, message: "Password must be at least 8 characters" },
+            ]}
+            help="Leave blank to keep the current password"
+          >
+            <Input.Password placeholder="Enter new password" allowClear />
           </Form.Item>
 
           <Button type="primary" htmlType="submit" loading={isPending} block>

@@ -1,18 +1,49 @@
+import { useContext } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Menu } from "antd";
 import {
   DashboardOutlined,
   AppstoreOutlined,
   TeamOutlined,
+  SettingOutlined,
+  ShoppingCartOutlined,
+  FlagOutlined,
+  ShopOutlined,
+  DollarOutlined,
+  ShoppingOutlined,
+  LayoutOutlined,
+  FileTextOutlined,
 } from "@ant-design/icons";
-import { FaNewspaper, FaUsers } from "react-icons/fa";
+import { FaUsers } from "react-icons/fa";
 import { RiAuctionLine, RiTeamFill } from "react-icons/ri";
 import { FaQuestion } from "react-icons/fa";
 import { IoMdContacts } from "react-icons/io";
+import { UserContext } from "@/context/UserProvider";
+import { path } from "@/constant/paths";
+import Cookies from "js-cookie";
+
+// The role is read from UserContext, falling back to the user cookie —
+// on a fresh page load the context is still empty on the first render
+// while the cookie is already there.
+function useUserRole() {
+  const { user } = useContext(UserContext);
+  if (user?.role) return user.role;
+  try {
+    return JSON.parse(Cookies.get(path.user) || "null")?.role;
+  } catch {
+    return undefined;
+  }
+}
+
 const SidebarItems = () => {
   const navigate = useNavigate();
-  const path = useLocation().pathname.split("/")[2];
+  const pathSegment = useLocation().pathname.split("/")[2];
+  const role = useUserRole();
+  const isSuperAdmin = role === "super_admin";
 
+  // L8: every module has its own icon — no duplicates (bids used to
+  // share FaNewspaper with news, products shared AppstoreOutlined
+  // with categories, hero shared DashboardOutlined with dashboard).
   const menuItems = [
     {
       key: "dashboard",
@@ -23,11 +54,12 @@ const SidebarItems = () => {
       key: "users",
       icon: <FaUsers />,
       label: "Users",
+      superAdminOnly: true,
     },
     {
-      key: "customers",
+      key: "clients",
       icon: <TeamOutlined />,
-      label: "Customers",
+      label: "Clients",
     },
     {
       key: "categories",
@@ -41,13 +73,38 @@ const SidebarItems = () => {
     },
     {
       key: "bids",
-      icon: <FaNewspaper />,
+      icon: <DollarOutlined />,
       label: "Bids",
     },
     {
-      key: "sellers",
+      key: "orders",
+      icon: <ShoppingCartOutlined />,
+      label: "Orders",
+    },
+    {
+      key: "sellerAccounts",
       icon: <RiTeamFill />,
-      label: "Sellers",
+      label: "Seller Accounts",
+    },
+    {
+      key: "sellers",
+      icon: <ShopOutlined />,
+      label: "Featured Sellers",
+    },
+    {
+      key: "fraudFlags",
+      icon: <FlagOutlined />,
+      label: "Fraud Flags",
+    },
+    {
+      key: "products",
+      icon: <ShoppingOutlined />,
+      label: "Products",
+    },
+    {
+      key: "heroSection",
+      icon: <LayoutOutlined />,
+      label: "Hero Section",
     },
     {
       key: "faqs",
@@ -56,7 +113,7 @@ const SidebarItems = () => {
     },
     {
       key: "latestNews",
-      icon: <FaNewspaper />,
+      icon: <FileTextOutlined />,
       label: "Latest News",
     },
     {
@@ -64,14 +121,30 @@ const SidebarItems = () => {
       icon: <IoMdContacts />,
       label: "Contact Us",
     },
+    {
+      key: "settings",
+      icon: <SettingOutlined />,
+      label: "Settings",
+      superAdminOnly: true,
+    },
   ];
+
+  const visibleItems = menuItems.filter(
+    (item) => !item.superAdminOnly || isSuperAdmin
+  );
+
   return (
     <Menu
       theme="dark"
       mode="inline"
-      defaultSelectedKeys={[path]}
-      items={menuItems}
-      onClick={({ key }) => navigate(key)}
+      // M6: controlled selection from the current route, so the
+      // highlight follows navigation instead of sticking on the
+      // first page visited.
+      selectedKeys={[pathSegment]}
+      items={visibleItems}
+      // L11: absolute navigation — a relative navigate(key) breaks
+      // if the route root ever changes.
+      onClick={({ key }) => navigate(`/${path.main}/${key}`)}
     />
   );
 };

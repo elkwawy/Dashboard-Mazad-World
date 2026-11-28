@@ -10,7 +10,7 @@ const MarkAsReadBid = ({ bid }) => {
   };
 
   return (
-    <Tooltip title={`${+bid.is_read ? "" : "Mark asread"}`}>
+    <Tooltip title={`${+bid.is_read ? "" : "Mark as read"}`}>
       <Button
         type="default"
         size="middle"

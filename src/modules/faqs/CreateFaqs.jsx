@@ -1,6 +1,7 @@
-import { Button, Form, Input, Modal } from "antd";
+import { Button, Form, Input, Modal, Switch } from "antd";
 import { useState } from "react";
 import { useCreateFaqsHook } from "./hooks/useCreateFaqsHook";
+import { applyFieldErrors } from "@/utils/api";
 
 const CreateFaqs = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -21,6 +22,7 @@ const CreateFaqs = () => {
       onSuccess: () => {
         handleCancel();
       },
+      onError: (error) => applyFieldErrors(form, error),
     });
   };
 
@@ -42,6 +44,7 @@ const CreateFaqs = () => {
           initialValues={{
             question: "",
             answer: "",
+            is_active: true,
           }}
         >
           <Form.Item
@@ -62,6 +65,14 @@ const CreateFaqs = () => {
               allowClear
               rows={3}
             />
+          </Form.Item>
+
+          <Form.Item
+            name="is_active"
+            label="Active"
+            valuePropName="checked"
+          >
+            <Switch />
           </Form.Item>
 
           <Button type="primary" htmlType="submit" loading={isPending} block>

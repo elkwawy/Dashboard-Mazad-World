@@ -1,6 +1,7 @@
 import axiosInstance from "@/hooks/axiosInstance";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
+import { showApiError } from "@/utils/api";
 
 export const useDeleteUserHook = () => {
   const queryClient = useQueryClient();
@@ -10,11 +11,13 @@ export const useDeleteUserHook = () => {
       await axiosInstance.delete(`v1/users/delete/${userId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] }); 
+      queryClient.invalidateQueries({ queryKey: ["users"] });
       message.success("User deleted successfully!");
     },
     onError: (error) => {
-      message.error(error?.response?.data?.message || "Failed to delete user.");
+      // A 409 here means the last super_admin cannot be deleted;
+      // showApiError surfaces the backend message instead of hiding it.
+      showApiError(error, "Failed to delete user.");
     },
   });
 

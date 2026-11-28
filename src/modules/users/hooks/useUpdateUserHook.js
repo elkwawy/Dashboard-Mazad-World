@@ -1,6 +1,7 @@
 import axiosInstance from "@/hooks/axiosInstance";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
+import { showApiError } from "@/utils/api";
 
 export const useUpdateUserHook = () => {
   const queryClient = useQueryClient();
@@ -10,18 +11,10 @@ export const useUpdateUserHook = () => {
       axiosInstance.post(`v1/users/update/${userId}`, userData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
-      message.success("User added successfully!");
+      message.success("User updated successfully!");
     },
     onError: (error) => {
-      const errorMessage =
-        error?.response?.data?.message || "Failed to update user.";
-      if (typeof errorMessage === "object") {
-        Object.values(errorMessage)
-          .flat()
-          .forEach((msg) => message.error(msg));
-      } else {
-        message.error(errorMessage);
-      }
+      showApiError(error, "Failed to update user.");
     },
   });
 

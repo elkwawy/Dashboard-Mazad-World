@@ -1,6 +1,7 @@
 import axiosInstance from "@/hooks/axiosInstance";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { message } from "antd";
+import { showApiError } from "@/utils/api";
 
 export const useDeleteSellerHook = () => {
   const queryClient = useQueryClient();
@@ -10,11 +11,11 @@ export const useDeleteSellerHook = () => {
       await axiosInstance.delete(`v1/featured-sellers/delete/${sellerId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["sellers"] }); 
+      queryClient.invalidateQueries({ queryKey: ["sellers"] });
       message.success("Seller deleted successfully!");
     },
     onError: (error) => {
-      message.error(error?.response?.data?.message || "Failed to delete seller.");
+      showApiError(error, "Failed to delete seller.");
     },
   });
 

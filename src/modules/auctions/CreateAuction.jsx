@@ -9,12 +9,25 @@ import {
   Col,
   Upload,
   Select,
+  Switch,
 } from "antd";
 import { useState } from "react";
 import { useCreateAuctionHook } from "./hooks/useCreateAuctionHook";
+import { applyFieldErrors } from "@/utils/api";
 import dayjs from "dayjs";
 import { UploadOutlined } from "@ant-design/icons";
 import { useGetCategoriesHook } from "../categories/hooks/useGetCategoriesHook";
+
+// end_time must be after start_time (also enforced by the backend).
+const endTimeAfterStartRule = ({ getFieldValue }) => ({
+  validator(_, value) {
+    const start = getFieldValue("start_time");
+    if (!value || !start || dayjs(value).isAfter(dayjs(start))) {
+      return Promise.resolve();
+    }
+    return Promise.reject(new Error("End time must be after start time"));
+  },
+});
 
 const CreateAuction = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -30,36 +43,42 @@ const CreateAuction = () => {
     form.resetFields();
   };
 
-
-  const {
-    categories,
-    isLoading: categoriesIsLoading,
-    error: categoriesError,
-  } = useGetCategoriesHook();
+  const { categories, isLoading: categoriesIsLoading } =
+    useGetCategoriesHook();
 
   const handleSubmit = (formData) => {
     const formattedData = new FormData();
+    const appendIf = (key, value) => {
+      if (value !== undefined && value !== null && value !== "") {
+        formattedData.append(key, value);
+      }
+    };
+
     formattedData.append("title", formData.title);
     formattedData.append("description", formData.description);
     formattedData.append("starting_price", formData.starting_price);
-    formattedData.append("current_price", formData.current_price);
-    formattedData.append("paymentLink", formData.paymentLink);
+    formattedData.append("category_id", formData.category_id);
+    formattedData.append("status", formData.status || "active");
     formattedData.append(
+      "anti_sniping_enabled",
+      formData.anti_sniping_enabled ? "1" : "0"
+    );
+    appendIf("reserve_price", formData.reserve_price);
+    appendIf("extend_minutes", formData.extend_minutes);
+    appendIf("paymentLink", formData.paymentLink);
+    appendIf(
       "start_time",
       formData.start_time
         ? dayjs(formData.start_time).format("YYYY-MM-DD HH:mm:ss")
         : null
     );
-    formattedData.append(
+    appendIf(
       "end_time",
       formData.end_time
         ? dayjs(formData.end_time).format("YYYY-MM-DD HH:mm:ss")
         : null
     );
-    formattedData.append("category_id", formData.category_id);
-    // formattedData.append("user_id", formData.user_id);
 
-    // إضافة الصور إلى FormData
     if (formData.images && formData.images.length > 0) {
       formData.images.forEach((file, index) => {
         if (file.originFileObj) {
@@ -68,12 +87,11 @@ const CreateAuction = () => {
       });
     }
 
-
-
     addNewAuction(formattedData, {
       onSuccess: () => {
-        // handleCancel();
+        handleCancel();
       },
+      onError: (error) => applyFieldErrors(form, error),
     });
   };
 
@@ -99,12 +117,14 @@ const CreateAuction = () => {
             description: "",
             images: [],
             starting_price: null,
-            current_price: null,
+            reserve_price: null,
             start_time: null,
             end_time: null,
             category_id: null,
             paymentLink: null,
-            user_id: null,
+            status: "active",
+            anti_sniping_enabled: true,
+            extend_minutes: 5,
           }}
         >
           <Form.Item
@@ -128,30 +148,40 @@ const CreateAuction = () => {
           </Form.Item>
 
           <Form.Item
-          name="category_id"
-          label="Category"
-          rules={[{ required: true, message: "Please select a category" }]}
-        >
-          <Select
-            placeholder="Select a category"
-            loading={categoriesIsLoading}
-            allowClear
-            options={
-              categories?.map((cat) => ({
-                label: cat.name,
-                value: cat.id,
-              })) || []
-            }
-          />
-        </Form.Item>
-        
+            name="category_id"
+            label="Category"
+            rules={[{ required: true, message: "Please select a category" }]}
+          >
+            <Select
+              placeholder="Select a category"
+              loading={categoriesIsLoading}
+              allowClear
+              options={
+                categories?.map((cat) => ({
+                  label: cat.name,
+                  value: cat.id,
+                })) || []
+              }
+            />
+          </Form.Item>
+
+          <Form.Item name="paymentLink" label="Payment Link">
+            <Input placeholder="Enter payment link (optional)" allowClear />
+          </Form.Item>
 
           <Form.Item
-            name="paymentLink"
-            label="Payment Link"
-            rules={[{ required: true, message: "Payment Link is required" }]}
+            name="status"
+            label="Status"
+            rules={[{ required: true, message: "Status is required" }]}
           >
-            <Input placeholder="Enter title" allowClear />
+            <Select
+              placeholder="Select a status"
+              options={[
+                { label: "Draft", value: "draft" },
+                { label: "Scheduled", value: "scheduled" },
+                { label: "Active", value: "active" },
+              ]}
+            />
           </Form.Item>
 
           <Row gutter={16}>
@@ -171,17 +201,44 @@ const CreateAuction = () => {
               </Form.Item>
             </Col>
             <Col span={12}>
+              <Form.Item name="reserve_price" label="Reserve Price (optional)">
+                <InputNumber
+                  placeholder="Enter reserve price"
+                  style={{ width: "100%" }}
+                  min={0}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
               <Form.Item
-                name="current_price"
-                label="Current Price"
+                name="anti_sniping_enabled"
+                label="Anti-Sniping"
+                valuePropName="checked"
+              >
+                <Switch />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="extend_minutes"
+                label="Extend Minutes (1-30)"
                 rules={[
-                  { required: true, message: "Current Price is required" },
+                  {
+                    type: "number",
+                    min: 1,
+                    max: 30,
+                    message: "Extend minutes must be between 1 and 30",
+                  },
                 ]}
               >
                 <InputNumber
-                  placeholder="Enter current price"
+                  placeholder="5"
                   style={{ width: "100%" }}
-                  min={0}
+                  min={1}
+                  max={30}
                 />
               </Form.Item>
             </Col>
@@ -201,7 +258,10 @@ const CreateAuction = () => {
               <Form.Item
                 name="end_time"
                 label="End Time"
-                rules={[{ required: true, message: "End Time is required" }]}
+                rules={[
+                  { required: true, message: "End Time is required" },
+                  endTimeAfterStartRule,
+                ]}
               >
                 <DatePicker showTime style={{ width: "100%" }} />
               </Form.Item>
@@ -219,9 +279,8 @@ const CreateAuction = () => {
           >
             <Upload
               listType="picture-card"
-              // maxCount={1}
               beforeUpload={() => false}
-              // multiple
+              multiple
             >
               <Button icon={<UploadOutlined />}>Upload</Button>
             </Upload>

@@ -1,6 +1,7 @@
-import { Button, Form, Input, Modal } from "antd";
+import { Button, Form, Input, Modal, Switch } from "antd";
 import { useState } from "react";
 import { useUpdateFaqsHook } from "./hooks/useUpdateFaqsHook";
+import { applyFieldErrors } from "@/utils/api";
 import { EditFilled } from "@ant-design/icons";
 
 const UpdateFaqs = ({ faq }) => {
@@ -24,6 +25,7 @@ const UpdateFaqs = ({ faq }) => {
         onSuccess: () => {
           handleCancel();
         },
+      onError: (error) => applyFieldErrors(form, error),
       }
     );
   };
@@ -51,6 +53,7 @@ const UpdateFaqs = ({ faq }) => {
           initialValues={{
             question: faq.question || "",
             answer: faq.answer || "",
+            is_active: faq.is_active ?? true,
           }}
         >
           <Form.Item
@@ -67,6 +70,14 @@ const UpdateFaqs = ({ faq }) => {
             rules={[{ required: true, message: "Answer is required" }]}
           >
             <Input.TextArea placeholder="Enter answer" allowClear rows={3} />
+          </Form.Item>
+
+          <Form.Item
+            name="is_active"
+            label="Active"
+            valuePropName="checked"
+          >
+            <Switch />
           </Form.Item>
 
           <Button type="primary" htmlType="submit" loading={isPending} block>

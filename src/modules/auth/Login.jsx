@@ -1,12 +1,16 @@
-import { Form, Input, Button, Card } from "antd";
+import { Form, Input, Button, Card, Checkbox } from "antd";
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
+import { Link } from "react-router-dom";
+import { path } from "@/constant/paths";
 import useAuthHook from "./useAuthHook";
-import { Spin } from "antd";
+import { RateLimitAlert } from "@/components/RateLimitAlert";
+
 function Login() {
-  const { handleLogin, loading, contextHolder } = useAuthHook();
+  const { handleLogin, loading, rateLimitSeconds, setRateLimitSeconds } = useAuthHook();
+  const [form] = Form.useForm();
 
   const onFinish = (values) => {
-    handleLogin(values);
+    handleLogin(values, form);
   };
 
   return (
@@ -15,7 +19,14 @@ function Login() {
         <h1 className="text-2xl font-bold text-center mb-8">
           Mazed World Dashboard
         </h1>
+        {/* H3 / A1: a 429 lockout (the auth pages share one throttle)
+            shows an inline alert with a live countdown, not just a toast. */}
+        <RateLimitAlert
+          seconds={rateLimitSeconds}
+          onExpire={() => setRateLimitSeconds(0)}
+        />
         <Form
+          form={form}
           name="login"
           initialValues={{ remember: true }}
           onFinish={onFinish}
@@ -40,11 +51,10 @@ function Login() {
             name="password"
             validateTrigger="onChange"
             rules={[
+              // M1: no min-length rule on login — an older account
+              // with a short password must still reach the backend
+              // (min 8 stays on user creation).
               { required: true, message: "Please input your password!" },
-              {
-                min: 8,
-                message: "Password must be at least 8 characters!",
-              },
             ]}
           >
             <Input.Password
@@ -54,21 +64,27 @@ function Login() {
               allowClear
             />
           </Form.Item>
+          {/* M2: real "remember me" — checked = 7-day cookies,
+              unchecked = session cookies (see useAuthHook). */}
+          <Form.Item name="remember" valuePropName="checked" className="mb-2">
+            <Checkbox>Remember me</Checkbox>
+          </Form.Item>
+          <div className="text-right mb-4">
+            <Link to={`/${path.main}/forgot-password`}>Forgot password?</Link>
+          </div>
           <Form.Item>
-            {loading ? (
-              <div className="flex justify-center">
-                <Spin />
-              </div>
-            ) : (
-              <Button
-                type="primary"
-                htmlType="submit"
-                className="w-full"
-                size="large"
-              >
-                Log in
-              </Button>
-            )}
+            {/* L4: the button stays in place while loading instead of
+                being swapped for a Spinner (no layout jump). */}
+            <Button
+              type="primary"
+              htmlType="submit"
+              className="w-full"
+              size="large"
+              loading={loading}
+              disabled={rateLimitSeconds > 0}
+            >
+              Log in
+            </Button>
           </Form.Item>
         </Form>
       </Card>
