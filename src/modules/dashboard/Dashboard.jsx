@@ -27,7 +27,7 @@ import {
   HourglassOutlined,
 } from "@ant-design/icons";
 import { formatDateTime } from "@/utils/helpers";
-import { tableEmpty } from "@/components/EmptyState";
+import { tableEmpty } from "@/components/tableEmpty";
 
 const statusColors = {
   draft: "default",

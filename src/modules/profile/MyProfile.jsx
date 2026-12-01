@@ -7,7 +7,7 @@ import {
   getRetryAfterSeconds,
 } from "@/utils/api";
 import { RateLimitAlert } from "@/components/RateLimitAlert";
-import { UserContext } from "@/context/UserProvider";
+import { UserContext } from "@/context/UserContext";
 
 // Round 2, Fix 3: My Profile — the signed-in admin's own data.
 // The Users page is super_admin-only, so a plain admin had no way

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axiosInstance from "@/hooks/axiosInstance";
 import { showApiError } from "@/utils/api";
 import { message } from "antd";
-import { tableEmpty } from "@/components/EmptyState";
+import { tableEmpty } from "@/components/tableEmpty";
 import { getErrorMessage } from "@/utils/api";
 import CreateFaqs from "./CreateFaqs";
 import UpdateFaqs from "./UpdateFaqs";

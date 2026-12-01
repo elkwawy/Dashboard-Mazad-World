@@ -18,7 +18,7 @@ import { FaUsers } from "react-icons/fa";
 import { RiAuctionLine, RiTeamFill } from "react-icons/ri";
 import { FaQuestion } from "react-icons/fa";
 import { IoMdContacts } from "react-icons/io";
-import { UserContext } from "@/context/UserProvider";
+import { UserContext } from "@/context/UserContext";
 import { path } from "@/constant/paths";
 import Cookies from "js-cookie";
 

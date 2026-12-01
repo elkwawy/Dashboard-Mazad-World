@@ -1,6 +1,6 @@
 import { Table, Space, Spin, Input, Select, Tag, Button, Modal } from "antd";
 import { formatDateTime } from "@/utils/helpers";
-import { tableEmpty } from "@/components/EmptyState";
+import { tableEmpty } from "@/components/tableEmpty";
 import { getErrorMessage } from "@/utils/api";
 import { useState } from "react";
 import DeleteContactUS from "./DeleteContactUS";

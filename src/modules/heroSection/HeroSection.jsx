@@ -1,5 +1,5 @@
 import { Table, Space, Spin, Tag, Tooltip, Button } from "antd";
-import { tableEmpty } from "@/components/EmptyState";
+import { tableEmpty } from "@/components/tableEmpty";
 import { getErrorMessage } from "@/utils/api";
 import CreateHeroSection from "./CreateHeroSection";
 import UpdateHeroSection from "./UpdateHeroSection";

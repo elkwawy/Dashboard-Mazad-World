@@ -34,7 +34,16 @@ import LatestNews from "./modules/latestNews/LatestNews";
 import Faqs from "./modules/faqs/Faqs";
 import Auctions from "./modules/auctions/Auctions";
 import ContactUS from "./modules/contactUS/ContactUS";
-import { UserContext } from "@/context/UserProvider";
+import { UserContext } from "@/context/UserContext";
+
+// Public auth pages (no token needed). Module scope, not rebuilt on
+// every render — the auth-guard effect below depends on it
+// (QA mandate 2026-11-30, L2: exhaustive-deps warning).
+const publicPaths = [
+  `/${path.main}/authentication`,
+  `/${path.main}/forgot-password`,
+  `/${path.main}/reset-password`,
+];
 
 // Only super_admin may open the wrapped route; anyone else is sent
 // back to the dashboard. The role is read from UserContext, falling
@@ -62,12 +71,6 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const publicPaths = [
-    `/${path.main}/authentication`,
-    `/${path.main}/forgot-password`,
-    `/${path.main}/reset-password`,
-  ];
-
   useEffect(() => {
     // Logged-out visitors may still open the public auth pages
     // (login / forgot / reset password); everywhere else needs a token.
@@ -83,7 +86,7 @@ function App() {
     if (location.pathname === "/") {
       navigate(`/${path.main}/dashboard`, { replace: true });
     }
-  }, []);
+  }, [location.pathname, navigate]);
 
   return (
     <ConfigProvider

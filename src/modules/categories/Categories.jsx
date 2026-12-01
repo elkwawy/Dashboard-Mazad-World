@@ -1,5 +1,5 @@
 import { Table, Space, Spin, Input, Image, Button } from "antd";
-import { tableEmpty } from "@/components/EmptyState";
+import { tableEmpty } from "@/components/tableEmpty";
 import { DetailDrawer } from "@/components/DetailDrawer";
 import { getErrorMessage } from "@/utils/api";
 import { SearchOutlined } from "@ant-design/icons";

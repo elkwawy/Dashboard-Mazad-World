@@ -1,5 +1,5 @@
 import { Table, Space, Spin, Input, Select, Tag, Button, Modal, Descriptions } from "antd";
-import { tableEmpty } from "@/components/EmptyState";
+import { tableEmpty } from "@/components/tableEmpty";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axiosInstance from "@/hooks/axiosInstance";
 import { showApiError, getErrorMessage } from "@/utils/api";

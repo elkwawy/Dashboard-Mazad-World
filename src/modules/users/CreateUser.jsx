@@ -2,7 +2,7 @@ import { Button, Form, Input, Modal, Select } from "antd";
 import { useState, useContext } from "react";
 import { useCreateUserHook } from "./hooks/useCreateUserHook";
 import { applyFieldErrors } from "@/utils/api";
-import { UserContext } from "@/context/UserProvider";
+import { UserContext } from "@/context/UserContext";
 import { readUserRole } from "@/utils/helpers";
 
 const { Option } = Select;

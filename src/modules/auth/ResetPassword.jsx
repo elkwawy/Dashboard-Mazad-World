@@ -64,7 +64,7 @@ function ResetPassword() {
           type="info"
           showIcon
           className="mb-4"
-          message="The reset link emailed to you points at the site frontend, not this dashboard. Copy the token from that email and paste it below."
+          message="The token is pre-filled when you open the emailed reset link. If you arrived here manually, paste the token from your reset email below."
         />
         <RateLimitAlert
           seconds={rateLimitSeconds}

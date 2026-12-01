@@ -6,7 +6,7 @@ import { useGetSellerAccountsHook } from "./hooks/useGetSellerAccountsHook";
 import { useState } from "react";
 import { SearchOutlined } from "@ant-design/icons";
 import { message } from "antd";
-import { tableEmpty } from "@/components/EmptyState";
+import { tableEmpty } from "@/components/tableEmpty";
 import { formatDateTime } from "@/utils/helpers";
 
 const statusColors = {

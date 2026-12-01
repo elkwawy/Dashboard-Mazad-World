@@ -11,7 +11,7 @@ import { useState } from "react";
 import { SearchOutlined } from "@ant-design/icons";
 import { useGetCategoriesHook } from "../categories/hooks/useGetCategoriesHook";
 import { getErrorMessage } from "@/utils/api";
-import { tableEmpty } from "@/components/EmptyState";
+import { tableEmpty } from "@/components/tableEmpty";
 import { formatDateTime } from "@/utils/helpers";
 import { DetailDrawer } from "@/components/DetailDrawer";
 

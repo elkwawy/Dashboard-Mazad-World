@@ -20,8 +20,3 @@ export function ListEmptyState({ description = "No data found", action }) {
     </Empty>
   );
 }
-
-/** Shorthand for antd Table `locale`: locale={{ emptyText: tableEmpty(...) }} */
-export function tableEmpty(description, action) {
-  return <ListEmptyState description={description} action={action} />;
-}

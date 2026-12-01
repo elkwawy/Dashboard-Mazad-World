@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
-import { UserContext } from "@/context/UserProvider";
+import { UserContext } from "@/context/UserContext";
 import { message } from "antd";
 import { path } from "@/constant/paths";
 import axiosInstance from "@/hooks/axiosInstance";

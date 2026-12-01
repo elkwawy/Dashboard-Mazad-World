@@ -7,7 +7,7 @@ import { SearchOutlined } from "@ant-design/icons";
 import MarkAsReadBid from "./MarkAsReadBid";
 import { useAdminList } from "@/hooks/useAdminList";
 import { getErrorMessage } from "@/utils/api";
-import { tableEmpty } from "@/components/EmptyState";
+import { tableEmpty } from "@/components/tableEmpty";
 import { formatDateTime } from "@/utils/helpers";
 
 // Bid status from BidResource (backend contract): won /

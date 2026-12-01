@@ -1,5 +1,5 @@
 import { Table, Space, Spin, Input, Image } from "antd";
-import { tableEmpty } from "@/components/EmptyState";
+import { tableEmpty } from "@/components/tableEmpty";
 import { getErrorMessage } from "@/utils/api";
 import CreateLatestNews from "./CreateLatestNews";
 import UpdateLatestNews from "./UpdateLatestNews";
